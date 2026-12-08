@@ -871,7 +871,7 @@ export default function OutilsPage() {
                     required
                     value={intactConducteurs}
                     onChange={(e) => setIntactConducteurs(e.target.value)}
-                    placeholder="Ex: Test Test"
+                    placeholder="Ex: Prénom Nom"
                     className="w-full p-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-300"
                   />
                 </div>
