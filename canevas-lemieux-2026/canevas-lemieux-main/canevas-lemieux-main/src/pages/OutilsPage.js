@@ -356,12 +356,14 @@ export default function OutilsPage() {
       "Veuillez trouver ci-dessous les informations pour une demande de lettre d'expérience :",
       "",
       `No. police : ${police}`,
-      `Nom du/des conducteur(s) pour lequel(s) la lettre est demandée : ${conducteurs}`,
-      `Raison de la lettre d’expérience : ${raison}`,
-      `Français ou anglais ? : ${langue}`,
-      `Si déménagement hors Québec ; la date prévue du déménagement : ${dateDemo}`,
       "",
-      "Merci beaucoup et bonne journée,"
+      `Nom du/des conducteur(s) pour lequel(s) la lettre est demandée : ${conducteurs}`,
+      "",
+      `Raison de la lettre d’expérience : ${raison}`,
+      "",
+      `Français ou anglais ? : ${langue} Si déménagement hors Québec ; la date prévue du déménagement : ${dateDemo}`,
+      "",
+      "Merci beaucoup et bonne journée!"
     ].join("\n");
 
     return { subject, body };
@@ -756,7 +758,7 @@ export default function OutilsPage() {
               Remplis les informations pour générer un courriel prêt à envoyer à <span className="font-medium text-gray-800">{INTACT_EMAIL}</span>.
             </p>
           </div>
-          <span className="hidden sm:inline-flex text-xs font-medium bg-emerald-100 border border-emerald-200 px-3 py-1 rounded-full text-emerald-800">
+          <span className="hidden sm:inline-flex text-xs font-medium bg-white border px-3 py-1 rounded-full text-gray-700">
             Intact Assurances
           </span>
         </div>
@@ -764,7 +766,7 @@ export default function OutilsPage() {
         <button
           type="button"
           onClick={() => setIntactModalOpen(true)}
-          className="mt-5 w-full sm:w-auto px-6 py-3 bg-blue-700 hover:bg-blue-800 text-white font-semibold rounded-xl transition flex items-center justify-center gap-2 text-base"
+          className="mt-5 w-full sm:w-auto px-6 py-3 bg-white border border-gray-300 hover:border-gray-400 hover:bg-gray-50 text-gray-700 font-medium rounded-xl transition flex items-center justify-center gap-2 text-base"
         >
           Demande de lettre d'expérience - Intact Assurances
         </button>
@@ -818,7 +820,7 @@ export default function OutilsPage() {
                     required
                     value={intactPolice}
                     onChange={(e) => setIntactPolice(e.target.value)}
-                    placeholder="Ex: 123-4567"
+                    placeholder="Ex: 123-123"
                     className="w-full p-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-300"
                   />
                 </div>
@@ -833,7 +835,7 @@ export default function OutilsPage() {
                     required
                     value={intactConducteurs}
                     onChange={(e) => setIntactConducteurs(e.target.value)}
-                    placeholder="Ex: Jean Tremblay, Marie Tremblay"
+                    placeholder="Ex: Client Test"
                     className="w-full p-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-300"
                   />
                 </div>
@@ -848,7 +850,7 @@ export default function OutilsPage() {
                     required
                     value={intactRaison}
                     onChange={(e) => setIntactRaison(e.target.value)}
-                    placeholder="Ex: Déménagement hors Québec / Nouvel assureur"
+                    placeholder="Ex: Déménagement en Ontario"
                     className="w-full p-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-300"
                   />
                 </div>
