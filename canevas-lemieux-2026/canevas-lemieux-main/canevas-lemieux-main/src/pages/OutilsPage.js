@@ -330,9 +330,73 @@ export default function OutilsPage() {
   };
 
   // =========================
+  // ✅ Tool 7 — Demande de lettre d'expérience - Intact Assurances
+  // =========================
+  const [intactModalOpen, setIntactModalOpen] = useState(false);
+  const [intactPolice, setIntactPolice] = useState("");
+  const [intactConducteurs, setIntactConducteurs] = useState("");
+  const [intactRaison, setIntactRaison] = useState("");
+  const [intactLangue, setIntactLangue] = useState("Français");
+  const [intactDateDemenagement, setIntactDateDemenagement] = useState("");
+  const [intactCopied, setIntactCopied] = useState(false);
+
+  const INTACT_EMAIL = "souscriptionparticuliers@intact.net";
+
+  const buildIntactEmail = useCallback(() => {
+    const police = intactPolice.trim();
+    const conducteurs = intactConducteurs.trim();
+    const raison = intactRaison.trim();
+    const langue = intactLangue;
+    const dateDemo = intactDateDemenagement ? intactDateDemenagement : "Non applicable";
+
+    const subject = `Demande de lettre d'expérience - Police #${police}`;
+    const body = [
+      "Bonjour,",
+      "",
+      "Veuillez trouver ci-dessous les informations pour une demande de lettre d'expérience :",
+      "",
+      `No. police : ${police}`,
+      `Nom du/des conducteur(s) pour lequel(s) la lettre est demandée : ${conducteurs}`,
+      `Raison de la lettre d’expérience : ${raison}`,
+      `Français ou anglais ? : ${langue}`,
+      `Si déménagement hors Québec ; la date prévue du déménagement : ${dateDemo}`,
+      "",
+      "Merci beaucoup et bonne journée,"
+    ].join("\n");
+
+    return { subject, body };
+  }, [intactPolice, intactConducteurs, intactRaison, intactLangue, intactDateDemenagement]);
+
+  const handleIntactSubmit = (e) => {
+    e.preventDefault();
+    const { subject, body } = buildIntactEmail();
+    const mailtoUrl = `mailto:${INTACT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    window.location.href = mailtoUrl;
+
+    setIntactModalOpen(false);
+    setIntactPolice("");
+    setIntactConducteurs("");
+    setIntactRaison("");
+    setIntactLangue("Français");
+    setIntactDateDemenagement("");
+  };
+
+  const handleIntactCopy = async () => {
+    const { subject, body } = buildIntactEmail();
+    const fullText = `À : ${INTACT_EMAIL}\nObjet : ${subject}\n\n${body}`;
+    try {
+      await navigator.clipboard.writeText(fullText);
+      setIntactCopied(true);
+      setTimeout(() => setIntactCopied(false), 1800);
+    } catch (err) {
+      console.error("Erreur lors de la copie :", err);
+    }
+  };
+
+  // =========================
   // UI Meta
   // =========================
-  const toolCount = 6;
+  const toolCount = 7;
 
   return (
     <motion.div
@@ -683,6 +747,160 @@ export default function OutilsPage() {
         </button>
       </div>
 
+      {/* Tool 7 — Demande de lettre d'expérience - Intact Assurances */}
+      <div className="mt-6 border rounded-xl p-5 bg-gray-50 shadow-sm">
+        <div className="flex items-start justify-between gap-4">
+          <div>
+            <h2 className="text-xl font-semibold">Demande de lettre d'expérience - Intact Assurances</h2>
+            <p className="text-sm text-gray-600 mt-1">
+              Remplis les informations pour générer un courriel prêt à envoyer à <span className="font-medium text-gray-800">{INTACT_EMAIL}</span>.
+            </p>
+          </div>
+          <span className="hidden sm:inline-flex text-xs font-medium bg-emerald-100 border border-emerald-200 px-3 py-1 rounded-full text-emerald-800">
+            Intact Assurances
+          </span>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => setIntactModalOpen(true)}
+          className="mt-5 w-full sm:w-auto px-6 py-3 bg-blue-700 hover:bg-blue-800 text-white font-semibold rounded-xl transition flex items-center justify-center gap-2 text-base"
+        >
+          Demande de lettre d'expérience - Intact Assurances
+        </button>
+      </div>
+
+      {/* Modale — Questionnaire Lettre d'expérience Intact */}
+      <AnimatePresence>
+        {intactModalOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setIntactModalOpen(false)}
+            className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-[2px] flex items-center justify-center p-4"
+          >
+            <motion.div
+              initial={{ opacity: 0, scale: 0.96, y: 8 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.96, y: 8 }}
+              transition={{ duration: 0.16 }}
+              onClick={(e) => e.stopPropagation()}
+              className="bg-white border rounded-2xl shadow-xl w-full max-w-lg overflow-hidden"
+            >
+              <div className="flex items-center justify-between px-5 py-4 bg-gray-50 border-b">
+                <div>
+                  <h3 className="text-lg font-bold text-gray-900">
+                    Demande de lettre d'expérience - Intact Assurances
+                  </h3>
+                  <p className="text-xs text-gray-500 mt-0.5">
+                    Destinataire : {INTACT_EMAIL}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setIntactModalOpen(false)}
+                  className="text-gray-400 hover:text-gray-700 text-2xl leading-none px-1"
+                  aria-label="Fermer"
+                >
+                  &times;
+                </button>
+              </div>
+
+              <form onSubmit={handleIntactSubmit} className="p-5 space-y-4">
+                <div>
+                  <label htmlFor="intact-police" className="block text-sm font-semibold text-gray-700 mb-1">
+                    No. police *
+                  </label>
+                  <input
+                    id="intact-police"
+                    type="text"
+                    required
+                    value={intactPolice}
+                    onChange={(e) => setIntactPolice(e.target.value)}
+                    placeholder="Ex: 123-4567"
+                    className="w-full p-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-300"
+                  />
+                </div>
+
+                <div>
+                  <label htmlFor="intact-conducteurs" className="block text-sm font-semibold text-gray-700 mb-1">
+                    Nom du/des conducteur(s) pour lequel(s) la lettre est demandée *
+                  </label>
+                  <input
+                    id="intact-conducteurs"
+                    type="text"
+                    required
+                    value={intactConducteurs}
+                    onChange={(e) => setIntactConducteurs(e.target.value)}
+                    placeholder="Ex: Jean Tremblay, Marie Tremblay"
+                    className="w-full p-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-300"
+                  />
+                </div>
+
+                <div>
+                  <label htmlFor="intact-raison" className="block text-sm font-semibold text-gray-700 mb-1">
+                    Raison de la lettre d’expérience *
+                  </label>
+                  <input
+                    id="intact-raison"
+                    type="text"
+                    required
+                    value={intactRaison}
+                    onChange={(e) => setIntactRaison(e.target.value)}
+                    placeholder="Ex: Déménagement hors Québec / Nouvel assureur"
+                    className="w-full p-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-300"
+                  />
+                </div>
+
+                <div>
+                  <label htmlFor="intact-langue" className="block text-sm font-semibold text-gray-700 mb-1">
+                    Français ou anglais? *
+                  </label>
+                  <select
+                    id="intact-langue"
+                    value={intactLangue}
+                    onChange={(e) => setIntactLangue(e.target.value)}
+                    className="w-full p-3 border rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-blue-300"
+                  >
+                    <option value="Français">Français</option>
+                    <option value="Anglais">Anglais</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label htmlFor="intact-demenagement" className="block text-sm font-semibold text-gray-700 mb-1">
+                    Si déménagement hors Québec; la date prévue du déménagement?
+                  </label>
+                  <input
+                    id="intact-demenagement"
+                    type="date"
+                    value={intactDateDemenagement}
+                    onChange={(e) => setIntactDateDemenagement(e.target.value)}
+                    className="w-full p-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-300"
+                  />
+                </div>
+
+                <div className="pt-3 border-t flex flex-col-reverse sm:flex-row sm:justify-end gap-2.5">
+                  <button
+                    type="button"
+                    onClick={handleIntactCopy}
+                    className="px-4 py-2.5 border border-gray-300 hover:bg-gray-50 text-gray-700 font-medium rounded-lg transition"
+                  >
+                    {intactCopied ? "Courriel copié !" : "Copier le courriel"}
+                  </button>
+                  <button
+                    type="submit"
+                    className="px-5 py-2.5 bg-blue-700 hover:bg-blue-800 text-white font-semibold rounded-lg transition"
+                  >
+                    OK
+                  </button>
+                </div>
+              </form>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </motion.div>
   );
 }
