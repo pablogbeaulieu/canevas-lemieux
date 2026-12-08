@@ -342,6 +342,13 @@ export default function OutilsPage() {
 
   const INTACT_EMAIL = "souscriptionparticuliers@intact.net";
 
+  const escapeHtml = (str) =>
+    String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+
   const buildIntactEmail = useCallback(() => {
     const police = intactPolice.trim();
     const conducteurs = intactConducteurs.trim();
@@ -350,23 +357,40 @@ export default function OutilsPage() {
     const dateDemo = intactDateDemenagement ? intactDateDemenagement : "Non applicable";
 
     const subject = `Demande de lettre d'expérience - Police #${police}`;
+
+    // Version texte brut (mailto: et fallback presse-papiers)
     const body = [
       "Bonjour,",
       "",
       "Veuillez trouver ci-dessous les informations pour une demande de lettre d'expérience :",
       "",
-      `No. police : ${police}`,
+      `• No. police : ${police}`,
+      `• Nom du/des conducteur(s) pour lequel(s) la lettre est demandée : ${conducteurs}`,
+      `• Raison de la lettre d'expérience : ${raison}`,
+      `• Français ou anglais ? : ${langue}`,
+      `• Si déménagement hors Québec ; la date prévue du déménagement : ${dateDemo}`,
       "",
-      `Nom du/des conducteur(s) pour lequel(s) la lettre est demandée : ${conducteurs}`,
-      "",
-      `Raison de la lettre d’expérience : ${raison}`,
-      "",
-      `Français ou anglais ? : ${langue} Si déménagement hors Québec ; la date prévue du déménagement : ${dateDemo}`,
       "",
       "Merci beaucoup et bonne journée!"
     ].join("\n");
 
-    return { subject, body };
+    // Version HTML riche (vraies puces et espacement fidèle à la capture)
+    const htmlBody = `
+      <div style="font-family: Calibri, Arial, sans-serif; font-size: 14px; color: #1f2937; line-height: 1.45;">
+        <p style="margin: 0 0 18px 0;">Bonjour,</p>
+        <p style="margin: 0 0 12px 0;">Veuillez trouver ci-dessous les informations pour une demande de lettre d'expérience :</p>
+        <ul style="margin: 0 0 28px 0; padding-left: 24px;">
+          <li style="margin-bottom: 4px;">No. police : ${escapeHtml(police)}</li>
+          <li style="margin-bottom: 4px;">Nom du/des conducteur(s) pour lequel(s) la lettre est demandée : ${escapeHtml(conducteurs)}</li>
+          <li style="margin-bottom: 4px;">Raison de la lettre d'expérience : ${escapeHtml(raison)}</li>
+          <li style="margin-bottom: 4px;">Français ou anglais ? : ${escapeHtml(langue)}</li>
+          <li style="margin-bottom: 4px;">Si déménagement hors Québec ; la date prévue du déménagement : ${escapeHtml(dateDemo)}</li>
+        </ul>
+        <p style="margin: 0;">Merci beaucoup et bonne journée!</p>
+      </div>
+    `.trim();
+
+    return { subject, body, htmlBody };
   }, [intactPolice, intactConducteurs, intactRaison, intactLangue, intactDateDemenagement]);
 
   const handleIntactSubmit = (e) => {
@@ -384,14 +408,26 @@ export default function OutilsPage() {
   };
 
   const handleIntactCopy = async () => {
-    const { subject, body } = buildIntactEmail();
-    const fullText = `À : ${INTACT_EMAIL}\nObjet : ${subject}\n\n${body}`;
+    const { subject, body, htmlBody } = buildIntactEmail();
+    const plainText = `À : ${INTACT_EMAIL}\nObjet : ${subject}\n\n${body}`;
+
     try {
-      await navigator.clipboard.writeText(fullText);
+      if (window.ClipboardItem && navigator.clipboard?.write) {
+        const item = new window.ClipboardItem({
+          "text/plain": new Blob([plainText], { type: "text/plain" }),
+          "text/html": new Blob([htmlBody], { type: "text/html" }),
+        });
+        await navigator.clipboard.write([item]);
+      } else {
+        await navigator.clipboard.writeText(plainText);
+      }
       setIntactCopied(true);
       setTimeout(() => setIntactCopied(false), 1800);
     } catch (err) {
       console.error("Erreur lors de la copie :", err);
+      await navigator.clipboard.writeText(plainText);
+      setIntactCopied(true);
+      setTimeout(() => setIntactCopied(false), 1800);
     }
   };
 
@@ -820,7 +856,7 @@ export default function OutilsPage() {
                     required
                     value={intactPolice}
                     onChange={(e) => setIntactPolice(e.target.value)}
-                    placeholder="Ex: 123-123"
+                    placeholder="Ex: 555-5555"
                     className="w-full p-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-300"
                   />
                 </div>
@@ -835,7 +871,7 @@ export default function OutilsPage() {
                     required
                     value={intactConducteurs}
                     onChange={(e) => setIntactConducteurs(e.target.value)}
-                    placeholder="Ex: Client Test"
+                    placeholder="Ex: Test Test"
                     className="w-full p-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-300"
                   />
                 </div>
@@ -850,14 +886,14 @@ export default function OutilsPage() {
                     required
                     value={intactRaison}
                     onChange={(e) => setIntactRaison(e.target.value)}
-                    placeholder="Ex: Déménagement en Ontario"
+                    placeholder="Ex: Déménagement"
                     className="w-full p-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-300"
                   />
                 </div>
 
                 <div>
                   <label htmlFor="intact-langue" className="block text-sm font-semibold text-gray-700 mb-1">
-                    Français ou anglais? *
+                    Français ou anglais ? *
                   </label>
                   <select
                     id="intact-langue"
@@ -872,7 +908,7 @@ export default function OutilsPage() {
 
                 <div>
                   <label htmlFor="intact-demenagement" className="block text-sm font-semibold text-gray-700 mb-1">
-                    Si déménagement hors Québec; la date prévue du déménagement?
+                    Si déménagement hors Québec ; la date prévue du déménagement ?
                   </label>
                   <input
                     id="intact-demenagement"
